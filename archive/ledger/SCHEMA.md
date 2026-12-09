@@ -1,6 +1,6 @@
 # Proof ledger schema v0
 
-A design for sharing partial progress on a formal proof. The stores, validation rules, exports, and service interfaces in this specification are proposed. The [prototype](README.md) implements the input problem adapter.
+A design for sharing partial progress on a formal proof. The stores, validation rules, exports, and service interfaces in this specification are proposed. The [prototype](README.md) implements the input problem adapter. Paths below under `engine/ledger/`, `engine/judge/` and `judge/policy.py` name proposed components.
 
 The schema was designed against the [frozen competition solver](https://github.com/organic-intelligence-1976/SAIR-Maths-Distillation-Stage-2/tree/3912098e99ac931b08b6c108a5da730d6ee3a73c). Code line numbers referring to the frozen solver use that revision. Record family names and proposed module names are preserved for future implementation. M1 denotes the planned schema-validation milestone. M4 denotes the first planned runtime evaluation, when an engine would size subgoals against measured proof-search capacity.
 
@@ -66,9 +66,8 @@ statements sorted by canonical key) — a **checked identity, never a registry n
   `ReachProfile = {id, instrument, configured_caps {rounds, max_eqs, term_size, depth,
   budget_s, node_cap...}, measured {probe_set_id, fixed_point_facts,
   closure_size_by_cap [(cap, facts)], orientation_effect {facts_with_converse},
-  rungs_closed_within_budget, measured_at, event_id} | null}`. This is what makes principle 2
-  *feedback-driven rather than configuration-driven*: the seed's unresolved fixed-point
-  question becomes a measured field. `AgendaNode.sized_for` points at a profile; G3 warns when
+  rungs_closed_within_budget, measured_at, event_id} | null}`. This records the instrument’s
+  observed reach at a given limit. `AgendaNode.sized_for` points at a profile; G3 warns when
   `measured` is null and *fails* at M4+ when an engine-emitted (not hand-written) ledger sizes
   agenda nodes against unmeasured reach.
 - **`library_refs`**: `[{entry_id, kind, consumed|produced, event_id}]`.
@@ -174,8 +173,8 @@ Failed or non-decisive work at rung or problem level.
 
 - **`target`** `{statement_id, level ∈ {rung, problem}}`.
 - **`instrument`** + **`instrument_config`** — judge/prover config on *every* failure.
-- **`route`**; **`dedupe_key`** `= hash(target canonical_key, instrument, config_hash)` — the
-  Groundhog-Day guard (seed `_DECISIVE_TRUE_JUDGE_REJECTIONS`).
+- **`route`**; **`dedupe_key`** `= hash(target canonical_key, instrument, config_hash)` identifies repeated attempts with the same settings
+  (seed `_DECISIVE_TRUE_JUDGE_REJECTIONS`).
 - **`budget`** `{requested, consumed, clock ∈ {cpu, wall, cpu_with_wall_cap}, limit_clock}`.
 - **`load`** `{parallelism, contention_note}`.
 - **`bound`** — a `Bound` (see below). Every Attempt names the bound that stopped it.
@@ -195,7 +194,7 @@ Failed or non-decisive work at rung or problem level.
 `Bound = {kind, name, value, lifts_by}` where
 `kind ∈ {cap, size, depth, clock, no_proposal, no_cp_within_size_N, policy, infrastructure}`
 (also `tokens, heartbeats, instance_count, none` as instrument-level refinements), and
-`lifts_by ∈ {resource {resource, direction}, rung_split, mechanism_change, instrument_change}`.
+`lifts_by ∈ {resource {resource, direction}, clock, rung_split, mechanism_change, instrument_change}`.
 A `size` cap owned by judge policy is `policy` code `over_policy_size` (judge/policy.py), never
 a schema constant.
 
@@ -207,9 +206,9 @@ PROPOSER, DEFERRED, POLICY}`. `code` is drawn from the union of three existing v
 
 - **SZS no-success** — `{GaveUp, Timeout, ResourceOut, Unknown, Error}` ([SZS ontology](https://tptp.org/UserDocs/SZSOntology/)).
 - **Lean-side `classify_judge_failure`** — `{grind_instance_limit, heartbeat_limit,
-  lean_timeout, unknown_identifier, type_mismatch, disallowed_sorry, disallowed_axioms,
+  lean_timeout, unknown_identifier, type_mismatch, disallowed_sorry,
   unsolved_goals, grind_failed, lean_syntax_error, judge_infrastructure_error}`
-  (`frozen baby_solver.py:5541-5601`).
+  (`frozen baby_solver.py:5541-5569`).
 - **kernel/search** — `{small_model_refutation, finite_search_prohibited, search_exhausted,
   max_eqs, max_rounds, time_budget, node_cap, assignment_cap, no_cp_within_size_N,
   duplicate_decisive_rejection, unbound_variable_at_rewrite}`; **proposer** —

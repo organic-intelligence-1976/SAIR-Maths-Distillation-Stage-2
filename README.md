@@ -61,7 +61,7 @@ The most useful orientation documents are:
 
 ## Repository map
 
-- `baby_solver.py`: maintained packed solver source and mechanical backend.
+- `baby_solver.py`: packed solver source and mechanical backend.
 - `research_system/`: modular curriculum, planning, obligation, verification,
   experience, and distillation components.
 - `scripts/run_research_episode.py`: run scripted or live-LLM research episodes.
@@ -217,7 +217,7 @@ side of crediting influences; see [`CREDITS.md`](CREDITS.md).
 - Prefer small focused probes over broad expensive sweeps while developing.
 - Never commit API keys or provider configuration containing credential values.
 
-For the current architecture and research direction, start with
+For the architecture and research direction recorded during the competition, start with
 [`docs/project_overview.md`](docs/project_overview.md).
 
 This project is licensed under the Apache License 2.0; see [`LICENSE`](LICENSE).

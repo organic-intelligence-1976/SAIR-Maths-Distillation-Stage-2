@@ -1,6 +1,6 @@
 # Research-First System 1 / System 2 Curriculum Plan
 
-Status: active; first four vertical slices implemented and measured, 2026-07-17
+Historical plan. The first four vertical slices had been implemented and measured by July 17, 2026.
 
 This document reframes the collaborative solver work as a research program in
 verified LLM/mechanical mathematical reasoning. The SAIR Stage 2 competition is

@@ -21,4 +21,6 @@ Four historical single-file solver versions are preserved directly in this repos
 | August 31, 2026 | [Solo solver](../../submission/solver.py) | [Marathon solver](../../submission/marathon_solver.py) |
 | September 1, 2026 | [Solo GPT-OSS solver](../../submission/solo_gpt-oss.py) | [Marathon GPT-OSS solver](../../submission/marathon_gpt-oss.py) |
 
+The project’s submission log records all four uploads before the deadline in the competition’s Anywhere-on-Earth time zone.
+
 The [project README](../../README.md#environment-setup) explains how to set up the official judge and run the scripted examples. The [credits](../../CREDITS.md) identify the competition infrastructure, the Equational Theories Project corpus and the public solver work that informed the implementation.

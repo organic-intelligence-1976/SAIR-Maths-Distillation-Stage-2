@@ -10,22 +10,23 @@ def test_normalization_and_star_notation():
 
 
 def test_seed_shape_roundtrip():
+    # Synthetic identifiers exercise the adapter independently of the competition registry.
     spec = {
-        "id": "hard3_0001",
-        "eq1_id": 5,
-        "eq2_id": 625,
+        "id": "fixture_roundtrip",
+        "eq1_id": 900001,
+        "eq2_id": 900002,
         "equation1": "x = x ◇ (y ◇ x)",
         "equation2": "x = x ◇ x",
         "answer": True,
     }
     p = Problem.from_seed_problem(spec)
-    assert p.provenance.label == "hard3_0001"
-    assert p.provenance.eq_ids == (5,)
-    assert p.provenance.goal_eq_id == 625
+    assert p.provenance.label == "fixture_roundtrip"
+    assert p.provenance.eq_ids == (900001,)
+    assert p.provenance.goal_eq_id == 900002
     assert p.provenance.answer is True
     out = p.to_seed_problem()
     assert out == {
-        "id": "hard3_0001",
+        "id": "fixture_roundtrip",
         "equation1": "x = x ◇ (y ◇ x)",
         "equation2": "x = x ◇ x",
     }
