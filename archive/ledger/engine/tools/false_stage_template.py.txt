@@ -1,0 +1,46 @@
+ROUTES = ["model_finder_v2:n=4", "model_finder_v2:n=5", "model_finder_v2:n=6",
+          "local_search:n=6:seed=1", "poly_ce:tier=2:nmax=13"]
+SKIP_ROUTES = ["model_finder_v2:n=7", "model_finder_v2:n=8", "model_finder_v2:n=9"]
+
+
+def false_stage(equation1, equation2, budget=60.0, order_skip=True):
+    """(lean_code | None, info). Order-skipping: on a miss, jump 4-6 -> 7-9.
+
+    Try the larger-order routes after the initial search misses. This is a
+    search heuristic; a miss at either stage does not prove an implication.
+    """
+    h, g = parse_equation(equation1), parse_equation(equation2)
+    t0 = time.time()
+    state = {}
+    for routes in ([ROUTES, SKIP_ROUTES] if order_skip else [ROUTES]):
+        call = {"kind": "tool_call", "tool": "false_model_search",
+                "target": "goal", "routes": routes, "budget": budget}
+        model, state = false_model_search_detailed(h, g, call, budget)
+        if model is not None:
+            n, table = (model[0], model[1]) if isinstance(model, tuple) else (len(model), model)
+            return make_false_code(n, table), {
+                "n": n, "seconds": round(time.time() - t0, 2),
+                "wave": "base" if routes is ROUTES else "order_skip"}
+    return None, {"n": 0, "seconds": round(time.time() - t0, 2),
+                  "status": state.get("status") if isinstance(state, dict) else "?"}
+
+
+def _self_test():
+    """Two-sided. Refuses to be trusted without it: a one-sided test passes a
+    stage that returns a 'countermodel' for everything."""
+    known_false = [("x = y ◇ ((x ◇ z) ◇ (z ◇ y))",
+                    "x = y ◇ ((z ◇ x) ◇ (y ◇ z))"),   # hard2_0133, order 8
+                   ("x ◇ y = (x ◇ y) ◇ x", "x ◇ y = (y ◇ x) ◇ y")]
+    known_true = [("x = x ◇ (y ◇ y)", "x = x ◇ (z ◇ z)"),
+                  ("x ◇ y = y ◇ x", "x ◇ (y ◇ x) = (x ◇ y) ◇ x")]
+    for h, g in known_false:
+        code, info = false_stage(h, g, budget=90.0)
+        assert code is not None, f"self-test: missed known FALSE {h} => {g} ({info})"
+    for h, g in known_true:
+        code, _ = false_stage(h, g, budget=20.0)
+        assert code is None, f"self-test: 'countermodel' on known TRUE {h} => {g}"
+    return len(known_false) + len(known_true)
+
+
+if __name__ == "__main__":
+    print(f"self-test passed ({_self_test()} cases, two-sided)")

@@ -318,8 +318,8 @@ implication as true for all finite magmas but false in general. Consequently:
 - the current judge goal is broad enough to express such a certificate;
 - the official prose still says that a false certificate should be finite.
 
-The private Stage 2 set is still TBD, so it is not currently possible to assume
-that all false evaluation rows have finite witnesses.
+When this plan was written, the private Stage 2 set had yet to be evaluated.
+The public fixtures alone do not show whether every false private row has a finite witness.
 
 ### 2.2 Operational policy for this project
 

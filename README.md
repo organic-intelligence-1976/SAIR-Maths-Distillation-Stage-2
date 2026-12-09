@@ -1,5 +1,14 @@
 # SAIR-Maths-Distillation-Stage-2
 
+## SAIR and Ledger research archive
+
+| Project | What you can recover and try |
+|---|---|
+| [SAIR Stages 1 and 2](archive/sair/README.md) | The submitted Stage 1 prompt and result, historical Stage 2 solvers, worked proofs, and counterexamples with independently checkable evidence. |
+| [Ledger](archive/ledger/README.md) | The proof-ledger design, original prototype tools, worked examples, and offline tests. Start here when resuming the research on certified partial progress. |
+
+The original solver remains at its existing paths. The [August 6 solver revision](https://github.com/organic-intelligence-1976/SAIR-Maths-Distillation-Stage-2/tree/3912098e99ac931b08b6c108a5da730d6ee3a73c) preserves the exact 117-file starting point for Ledger. The archive guides describe the public research materials and how to use them.
+
 ## Background: the Mathematics Distillation Challenge
 
 [SAIR](https://sair.foundation)'s Mathematics Distillation Challenge asks whether the knowledge
@@ -11,10 +20,9 @@ submission [placed 3rd](https://competition.sair.foundation/leaderboard/mathemat
 One Stage-1 finding shaped how we think about this problem. Our highest-scoring cheatsheet drafts
 were not, strictly speaking, mathematically correct — they contained rules that predicted well but
 were logically unsound. More interestingly, every attempt to keep a draft close to the top scorer
-while nudging it slightly toward rigor *lowered* its score, consistently. We submitted the
-mathematically valid version anyway, and kept the observation: the most effective educational
-material for a model on this task was not the most rigorous one — as is often true, in our
-experience, of educational material for humans.
+while nudging it slightly toward rigor *lowered* its score, consistently. The [submitted prompt](archive/sair/stage1/mathematician_v33.txt) uses mathematical tests first,
+then predicts the remaining cases with a heuristic. A correct prediction in this stage did
+not certify the implication.
 
 Stage 2 raises the bar from prediction to verification: instead of a cheatsheet that guesses
 implications, the goal is deterministically checkable artifacts — Lean-certified proofs and
@@ -33,8 +41,7 @@ calls, intermediate lemmas, proof plans, or countermodel-search routes, but the
 mechanical side must prove or refute those proposals. Lean is the final source
 of truth.
 
-This is a public, history-free snapshot of an active research repository rather
-than a polished Python library. Raw experiment transcripts, generated runner
+The solver was published as a snapshot of the competition work. Raw experiment transcripts, generated runner
 artifacts, and the upstream Lean checkout are intentionally omitted from this
 repo; the code regenerates those locally when the relevant scripts are run. A
 small curated [`evidence/`](evidence/) directory is committed so the main
@@ -46,7 +53,7 @@ The most useful orientation documents are:
 - [`docs/project_overview.md`](docs/project_overview.md): motivation, architecture, and evidence;
 - [`docs/research_system_architecture.md`](docs/research_system_architecture.md): modular research harness and competition compilation;
 - [`docs/teacher_student_symbolic_model_plan.md`](docs/teacher_student_symbolic_model_plan.md):
-  active roadmap for verified teacher-student distillation and symbolic
+  research plan for verified teacher-student distillation and symbolic
   countermodels.
 - [`docs/stage1_routing_experiment.md`](docs/stage1_routing_experiment.md):
   controlled comparison of Stage 1 routing with and without mechanical
@@ -82,8 +89,7 @@ The most useful orientation documents are:
   competition-compatible `solver.py`.
 - `scripts/compiled_submission_smoke.py`: exercise a compiled solver through
   the official proxy and Lean judge.
-- `submission/solver.py`: checked-in generated competition artifact; regenerate
-  it from `baby_solver.py` rather than editing it directly.
+- `submission/`: the four [final Stage 2 submissions](archive/sair/README.md#stage-2--the-solver-and-its-evidence). Their submitted bytes are the historical record.
 - `configs/`: checked-in example LLM configuration files that read credentials
   from environment variables.
 - `docs/`: design notes, protocols, roadmaps, and evidence summaries.
@@ -183,14 +189,14 @@ python3 scripts/run_research_episode.py
 Build and smoke-test a one-file competition submission:
 
 ```bash
-python3 scripts/compile_submission.py
-python3 scripts/compiled_submission_smoke.py
+build_dir=$(mktemp -d)
+python3 scripts/compile_submission.py --submission-dir "$build_dir" &&
+python3 scripts/compiled_submission_smoke.py --submission-dir "$build_dir"
 ```
 
-The generated competition submission is written to `submission/solver.py`.
-`baby_solver.py` is its sole maintained source; CI regenerates the artifact and
-checks that the committed copy is current. Build manifests and smoke-test logs
-remain beneath `.artifacts/`.
+The compiler reads `baby_solver.py` and writes a new `solver.py` to the temporary
+directory. The smoke test exercises that build through the official harness.
+Build manifests and smoke-test logs go under `.artifacts/`.
 
 ## Credits
 
