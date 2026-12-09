@@ -17,12 +17,12 @@ can be distilled into compact artifacts that transfer. Stage 1 asked for a "chea
 document that teaches an LLM to predict whether one equational theory implies another. Our Stage-1
 submission [placed 3rd](https://competition.sair.foundation/leaderboard/mathematics-distillation-challenge-equational-theories-stage1).
 
-One Stage-1 finding shaped how we think about this problem. Our highest-scoring cheatsheet drafts
-were not, strictly speaking, mathematically correct — they contained rules that predicted well but
-were logically unsound. More interestingly, every attempt to keep a draft close to the top scorer
-while nudging it slightly toward rigor *lowered* its score, consistently. The [submitted prompt](archive/sair/stage1/mathematician_v33.txt) uses mathematical tests first,
-then predicts the remaining cases with a heuristic. A correct prediction in this stage did
-not certify the implication.
+One Stage-1 finding shaped how we think about this problem. The
+[submitted prompt](archive/sair/stage1/mathematician_v33.txt) used mathematical tests followed by
+heuristic predictions for unresolved cases. In our development runs on gpt-oss-120b, one of the
+three competition models, it scored higher overall than every later draft we tested; those drafts
+clarified or expanded the instructions. A correct prediction in this stage did not certify the
+implication.
 
 Stage 2 raises the bar from prediction to verification: instead of a cheatsheet that guesses
 implications, the goal is deterministically checkable artifacts — Lean-certified proofs and

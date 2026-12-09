@@ -96,7 +96,7 @@ The main solver entry points are:
 
 - `baby_solver.py`: packed solver source;
 - `scripts/compile_submission.py`: builds a competition artifact from the packed source in a fresh directory
-  (see the [build command](../README.md));
+  (see the [build command](../README.md#quick-checks));
 - `submission/solver.py`: archived Solo submission from August 31, 2026;
 - `research_system/`: modular experimental framework for curriculum,
   blackboard, planner, executor, verifier, and feedback protocols.

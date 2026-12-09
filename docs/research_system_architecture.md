@@ -178,17 +178,25 @@ with-lesson student controls. Public results and caveats are in
 
 ## Competition compilation
 
-Run:
+Build into a fresh directory, as in the root README's
+[Quick checks](../README.md#quick-checks). The smoke test
+(`compiled_submission_smoke.py`) needs the official Stage 2 checkout described under
+[Environment setup](../README.md#environment-setup):
 
 ```bash
-python3 scripts/compile_submission.py
+build_dir=$(mktemp -d)
+python3 scripts/compile_submission.py --submission-dir "$build_dir" &&
+python3 scripts/compiled_submission_smoke.py --submission-dir "$build_dir"
 ```
+
+If `--submission-dir` is omitted, the compiler targets `submission/`. That directory
+now holds the four archived final submissions, and the compiler stops with an error
+instead of writing there.
 
 The v1 compiler treats `baby_solver.py` as one legacy packed source unit. It:
 
 - requires the competition entry definitions and a literal top-level `PROMPT`;
-- emits the checked-in `submission/` directory containing exactly one regular
-  `solver.py`;
+- writes exactly one regular `solver.py` into the directory it is given;
 - validates Python syntax and the 500,000-byte limit;
 - records input/output hashes, capability IDs, and policy-sensitive capability
   metadata;
