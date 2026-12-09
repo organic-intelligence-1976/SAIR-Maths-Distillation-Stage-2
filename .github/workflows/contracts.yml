@@ -23,6 +23,11 @@ jobs:
       - name: Audit native import boundaries
         run: python scripts/native_import_audit.py
       - name: Build competition submission artifact
-        run: python scripts/compile_submission.py
-      - name: Verify committed submission is current
-        run: git diff --exit-code -- submission/solver.py
+        run: |
+          python scripts/compile_submission.py \
+            --submission-dir "$RUNNER_TEMP/sair-compiled" \
+            --manifest "$RUNNER_TEMP/sair-build.json"
+      - name: Audit generated solver
+        run: python scripts/audit_submission_sanitization.py "$RUNNER_TEMP/sair-compiled/solver.py"
+      - name: Verify archived submissions stayed intact
+        run: git diff --exit-code HEAD -- submission/
